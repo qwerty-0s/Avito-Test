@@ -1,0 +1,14 @@
+/Данные_для_кандидатов/
+*.csv
+*.zip
+*.png
+*.jpg
+*.jpeg
+*.webp
+/.venv/
+/.agents/
+/.aws/
+/.codex/
+/.env*
+__pycache__/
+catboost_info/
