@@ -53,12 +53,22 @@ def evaluate(reference_rows, predictions):
     return scores
 
 
+def macro_f1(scores):
+    return sum(score.f1 for score in scores.values()) / len(scores)
+
+
+def save_predictions(path, predictions, column="target_price"):
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["chat_id", column])
+        writer.writerows(predictions.items())
+
+
 def print_scores(scores):
     print(f"{'Vertical':<11} {'Exact':>7} {'Predicted':>10} {'Expected':>9} {'F1':>8}")
     for vertical, score in scores.items():
         print(f"{vertical:<11} {score.exact:>7} {score.predicted:>10} {score.expected:>9} {score.f1:>8.4f}")
-    macro_f1 = sum(score.f1 for score in scores.values()) / len(VERTICALS)
-    print(f"Macro-F1: {macro_f1:.4f}")
+    print(f"Macro-F1: {macro_f1(scores):.4f}")
 
 
 def read_csv(path):

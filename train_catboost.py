@@ -1,7 +1,6 @@
 import argparse
 import json
 import re
-from collections import defaultdict
 from math import log1p
 from pathlib import Path
 
@@ -9,31 +8,13 @@ import pandas as pd
 from catboost import CatBoostClassifier
 
 from baseline import OTHER_AFTER, OTHER_BEFORE, extract_candidates
-from eda import DATA_DIR
+from eda import DATA_DIR, clean_train, dialogue_key
 from metric import NONE, evaluate, print_scores, read_csv
 
 
 MODEL_PATH = Path(__file__).with_name("catboost_price.cbm")
 WORDS = re.compile(r"[^\W\d_]+")
 CAT_COLUMNS = ["vertical", "amount_format", "word_before", "word_after"]
-
-
-def dialogue_key(row):
-    return tuple((message["side"], message["text"]) for message in json.loads(row["payload"]))
-
-
-def clean_train(train, val):
-    val_dialogues = {dialogue_key(row) for row in val}
-    groups = defaultdict(list)
-    for row in train:
-        groups[dialogue_key(row)].append(row)
-
-    clean = []
-    for key, group in groups.items():
-        if key in val_dialogues or len({row["target"] for row in group}) > 1:
-            continue
-        clean.append(group[0])
-    return clean
 
 
 def make_features(dialogues, *, add_period_variants=False):

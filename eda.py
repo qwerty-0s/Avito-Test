@@ -13,6 +13,24 @@ DATA_DIR = Path(__file__).with_name("Данные_для_кандидатов")
 PIECES = re.compile(r"\w+|[^\s\w]")
 
 
+def dialogue_key(row):
+    return tuple((message["side"], message["text"]) for message in json.loads(row["payload"]))
+
+
+def clean_train(train, val):
+    val_dialogues = {dialogue_key(row) for row in val}
+    groups = defaultdict(list)
+    for row in train:
+        groups[dialogue_key(row)].append(row)
+
+    clean = []
+    for key, group in groups.items():
+        if key in val_dialogues or len({row["target"] for row in group}) > 1:
+            continue
+        clean.append(group[0])
+    return clean
+
+
 def describe_lengths(label, lengths):
     ordered = sorted(lengths)
     percentiles = (50, 90, 95, 99, 100)
